@@ -9,7 +9,7 @@
 <style>
 @font-face{font-family:Pretendard;src:url(font/Pretendard-subset.woff2) format("woff2");font-weight:45 920;font-display:swap}
 /* ------------------------------------------------------------------
-   인천업사이클에코센터 에너지 현황 (1920×1080 기준 화면 2장)
+   인천업사이클에코센터 에너지 현황 (1920×1080, 천장 모니터용 큰 글씨 화면 2장)
    같은 폴더의 data.json(15분마다 갱신)을 읽어 그립니다.
    주소 옵션
      ?page=1            발전 현황        ?page=2  생산·사용 현황
@@ -19,20 +19,16 @@
    ------------------------------------------------------------------ */
 .viz-root{
   color-scheme:light;
-  --bg:#eef4ea; --surface-1:#ffffff; --surface-2:#f1f5ee; --line:#dde6d8; --grid:#e8eee4;
-  --text-primary:#16231a; --text-secondary:#56685b; --text-dim:#869089;
-  --accent:#009944; --accent-2:#f39800; --bubble:#ffffff;
-  --s-tracker:#f2a600; --s-roof:#00b894; --s-bipv:#257de0;
-  --s-prod:#00b894; --s-load:#257de0; --s-last:#a9b4ab; --s-bar:#257de0;
-  --warn-bg:#fff4d6; --warn-text:#6f4b00;
+  --bg:#eef4ea; --surface-1:#ffffff; --surface-2:#e9f0e5; --line:#d6e0d0; --grid:#e3eadf;
+  --text-primary:#111c14; --text-secondary:#46574b; --text-dim:#6f7a72;
+  --accent:#008a3e; --sun:#e89400; --use:#1f6fd1; --bubble:#ffffff;
+  --warn-bg:#fff1c9; --warn-text:#5c3e00;
 }
 .viz-root.dark{
   color-scheme:dark;
-  --bg:#0f1316; --surface-1:#1a2025; --surface-2:#222a30; --line:#2c353c; --grid:#262f35;
-  --text-primary:#eef2ee; --text-secondary:#a1aca4; --text-dim:#76817a;
-  --accent:#3fc07a; --accent-2:#f5a623; --bubble:#232b31;
-  --s-tracker:#d28e05; --s-roof:#00a888; --s-bipv:#338ced;
-  --s-prod:#00a888; --s-load:#338ced; --s-last:#56615a; --s-bar:#338ced;
+  --bg:#0f1316; --surface-1:#1a2025; --surface-2:#252e34; --line:#2f3940; --grid:#283138;
+  --text-primary:#f2f5f2; --text-secondary:#b2bcb5; --text-dim:#8a958d;
+  --accent:#3fc07a; --sun:#f2a516; --use:#4a95f0; --bubble:#232b31;
   --warn-bg:#3a2f14; --warn-text:#ffd98a;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -40,139 +36,113 @@ html,body{background:#0f1316}
 body{font-family:Pretendard,"Malgun Gothic","맑은 고딕",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:auto}
 .viz-root{background:var(--bg);color:var(--text-primary);position:relative;overflow:hidden}
 
-/* 1920×1080 화면 */
 .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
-  padding:40px 52px 34px;display:flex;flex-direction:column}
-.head{display:flex;align-items:center;gap:26px;height:104px;flex:none;position:relative}
-.head .logo{height:62px;display:block}
-.head .ttl{border-left:3px solid var(--line);padding-left:26px}
-.head .ttl small{display:block;font-size:20px;font-weight:600;color:var(--accent)}
-.head .ttl b{display:block;font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.15}
-.mascot{display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:30px;height:104px}
-.mascot .bub{position:relative;background:var(--bubble);border:2px solid var(--accent);border-radius:22px;padding:14px 22px;
-  font-size:21px;font-weight:600;line-height:1.4;max-width:620px;box-shadow:0 4px 14px rgba(0,80,30,.08)}
-.mascot .bub b{color:var(--accent);font-weight:800}
-.mascot .bub:after{content:"";position:absolute;right:-12px;top:50%;width:20px;height:20px;background:var(--bubble);
-  border-right:2px solid var(--accent);border-top:2px solid var(--accent);transform:translateY(-50%) rotate(45deg)}
-.mascot img{height:150px;margin-top:-10px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.15));transition:opacity .4s}
-.tabs{display:flex;gap:8px;background:var(--surface-2);padding:6px;border-radius:16px}
-.tabs button{all:unset;cursor:pointer;font-size:22px;font-weight:700;color:var(--text-secondary);padding:12px 26px;border-radius:12px}
-.tabs button[aria-pressed="true"]{background:var(--surface-1);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.tabs button:focus-visible{outline:3px solid var(--accent)}
-.head .right{text-align:right;flex:none}
-.head .clock{font-size:56px;font-weight:800;line-height:1;letter-spacing:-1px}
-.head .upd{font-size:19px;color:var(--text-secondary);margin-top:8px}
-.head .upd b{color:var(--text-primary)}
-.notice{display:none;flex:none;background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:10px 20px;font-size:20px;margin-top:14px}
+  padding:34px 48px 34px;display:flex;flex-direction:column}
+
+/* 머리글 */
+.head{display:flex;align-items:center;gap:30px;height:112px;flex:none}
+.head .logo{height:70px;display:block}
+.head .ttl{border-left:4px solid var(--line);padding-left:30px;font-size:62px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.head .right{margin-left:auto;text-align:right}
+.head .clock{font-size:76px;font-weight:800;line-height:1;letter-spacing:-1px}
+.head .upd{font-size:28px;color:var(--text-secondary);margin-top:6px;font-weight:600}
+.notice{display:none;flex:none;background:var(--warn-bg);color:var(--warn-text);border-radius:16px;padding:12px 24px;font-size:30px;font-weight:600;margin-top:14px}
 .notice.on{display:block}
 
-.page{flex:1;display:none;margin-top:22px;min-height:0;gap:22px;grid-template-columns:repeat(12,1fr)}
+/* 화면 틀 */
+.page{flex:1;display:none;margin-top:26px;min-height:0;gap:26px;grid-template-columns:780px 1fr;grid-template-rows:1fr 1fr}
 .page.on{display:grid}
-.p1{grid-template-rows:200px 1fr 1fr}
-.p2{grid-template-rows:370px 1fr}
-.card{background:var(--surface-1);border:1px solid var(--line);border-radius:24px;padding:24px 30px;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
-.card h2{font-size:25px;font-weight:700;display:flex;align-items:center;gap:14px;margin-bottom:12px;flex:none}
-.card h2 .sub{font-size:18px;font-weight:500;color:var(--text-secondary)}
-.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:30px;padding:30px 38px;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.card h2{font-size:40px;font-weight:800;letter-spacing:-.5px;flex:none;display:flex;align-items:baseline;gap:16px}
+.card h2 .sub{font-size:30px;font-weight:600;color:var(--text-secondary);letter-spacing:0}
 
-/* 숫자 */
-.kpi .lbl{font-size:22px;font-weight:600;color:var(--text-secondary)}
-.kpi .val{font-size:68px;font-weight:800;letter-spacing:-2px;line-height:1.1;margin-top:10px}
-.kpi .val span{font-size:26px;font-weight:600;color:var(--text-secondary);margin-left:6px;letter-spacing:0}
-.kpi .foot{font-size:18px;color:var(--text-secondary);margin-top:auto}
-.kpi .foot b{color:var(--text-primary);font-weight:700}
-.kpi.hl{background:var(--accent);border-color:var(--accent);color:#fff}
-.kpi.hl .lbl,.kpi.hl .val span,.kpi.hl .foot,.kpi.hl .foot b{color:rgba(255,255,255,.88)}
-.legend{display:flex;gap:22px;font-size:18px;color:var(--text-secondary);font-weight:500;margin-left:auto}
-.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:8px;vertical-align:-2px}
-.legend.line i{height:4px;width:22px;border-radius:2px;vertical-align:4px}
+/* 왼쪽 큰 카드 */
+.hero{grid-row:1 / span 2}
+.hero .big{margin-top:auto;margin-bottom:28px}
+.hero.green .big{margin:0}
+.hero .num{font-size:200px;font-weight:850;letter-spacing:-8px;line-height:.95}
+.hero .num span{font-size:72px;font-weight:700;letter-spacing:0;margin-left:14px}
+.hero .cap{font-size:34px;font-weight:600;margin-top:10px;line-height:1.35}
+.src{flex:none;display:flex;flex-direction:column;gap:12px;margin-bottom:auto}
+.src .r{display:grid;grid-template-columns:250px 1fr 230px;align-items:center;gap:18px;background:rgba(255,255,255,.55);border-radius:18px;padding:12px 22px}
+.src .nm{font-size:34px;font-weight:800;white-space:nowrap}
+.src .tr{height:22px;background:rgba(0,0,0,.10);border-radius:11px;overflow:hidden}
+.src .tr i{display:block;height:100%;background:#2b1c00;border-radius:11px;width:0;transition:width 1s ease}
+.src .v{text-align:right;font-size:44px;font-weight:850;letter-spacing:-1px;white-space:nowrap}
+.src .v span{font-size:26px;font-weight:700;margin-left:6px;letter-spacing:0}
+.hero.sun{background:var(--sun);border-color:var(--sun);color:#1d1300}
+.hero.sun h2,.hero.sun .cap{color:#2b1c00}
+.hero.green{text-align:center}
+.hero.green h2{justify-content:center}
+
+/* 캐릭터 */
+.mascot{flex:none;display:flex;align-items:flex-end;gap:10px;margin:0 -10px -30px}
+.mascot img{height:250px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));transition:opacity .4s}
+.mascot .bub{position:relative;background:var(--bubble);color:var(--text-primary);border-radius:28px;padding:22px 28px;
+  font-size:34px;font-weight:700;line-height:1.35;margin-bottom:96px;flex:1;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.mascot .bub b{color:var(--accent);font-weight:850}
+.mascot .bub:after{content:"";position:absolute;left:-13px;bottom:34px;width:26px;height:26px;background:var(--bubble);transform:rotate(45deg)}
+.hero.green .mascot .bub{border:3px solid var(--accent)}
+.hero.green .mascot .bub:after{border-left:3px solid var(--accent);border-bottom:3px solid var(--accent)}
+
+/* 오른쪽 위 숫자 칸 */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;min-height:0}
+.tiles.duo{grid-template-columns:1fr 1fr}
+.tiles.duo .tile .val{font-size:120px}
+.tile{justify-content:center}
+.tile .lbl{font-size:38px;font-weight:700;color:var(--text-secondary)}
+.tile .val{overflow:hidden;font-size:104px;font-weight:850;letter-spacing:-3px;line-height:1.05;margin-top:14px;white-space:nowrap}
+.tile .val span{font-size:38px;font-weight:700;color:var(--text-secondary);margin-left:8px;letter-spacing:0}
+.tile .foot{font-size:30px;color:var(--text-secondary);margin-top:16px;font-weight:600}
+.tile .foot b{color:var(--text-primary)}
+.tile .mini{height:20px;background:var(--surface-2);border-radius:10px;margin-top:22px;overflow:hidden}
+.tile .mini i{display:block;height:100%;background:var(--accent);border-radius:10px;width:0;transition:width 1s ease}
 
 /* 차트 */
-.chart{position:relative;flex:1;min-height:0}
+.chart{position:relative;flex:1;min-height:0;margin-top:12px}
 .chart svg{display:block;width:100%;height:100%;overflow:visible}
-.ax{font-size:17px;fill:var(--text-secondary)}
-.axv{font-size:16px;fill:var(--text-primary);font-weight:600}
-.gl{stroke:var(--grid);stroke-width:1}.bl{stroke:var(--line);stroke-width:2}
-.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;
-  font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.15);white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5;top:6px}
+.ax{font-size:30px;fill:var(--text-secondary);font-weight:600}
+.axv{font-size:30px;fill:var(--text-primary);font-weight:800}
+.bl{stroke:var(--line);stroke-width:3}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:12px 16px;
+  font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.15);white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5;top:0}
 .tip b{display:block;margin-bottom:4px}
-.tip div{display:flex;align-items:center;gap:8px;color:var(--text-secondary)}
+.tip div{display:flex;gap:10px;color:var(--text-secondary)}
 .tip div span{margin-left:auto;padding-left:18px;color:var(--text-primary);font-weight:700}
-.tip i{width:12px;height:12px;border-radius:3px;display:inline-block}
 
-/* 가로 막대 목록 */
-.hbars{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:10px}
-.hb{display:grid;grid-template-columns:150px 1fr 190px;align-items:center;gap:16px;font-size:21px}
-.hb .nm{font-weight:700;display:flex;align-items:center;gap:10px}
-.hb .nm i{width:14px;height:14px;border-radius:4px;flex:none}
-.hb .tr{height:22px;background:var(--surface-2);border-radius:11px;overflow:hidden}
-.hb .tr i{display:block;height:100%;border-radius:0 5px 5px 0;width:0;transition:width 1s ease}
-.hb .v{text-align:right;color:var(--text-secondary);font-size:19px}
-.hb .v b{color:var(--text-primary);font-size:24px;font-weight:800;margin-right:6px}
+/* 자립률 원 */
+.ringbox{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.ringbox .ex{font-size:32px;color:var(--text-secondary);font-weight:600;margin-top:10px}
 
-/* 효과 */
-.facimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-.facimg img{max-width:100%;max-height:100%;object-fit:contain}
-.fac .facimg{flex:1.25}
-.fac .fb{flex:none;gap:14px;margin-top:10px;border-top:1px solid var(--line);padding-top:14px}
-.effc{overflow:hidden}
-.effc .peek{position:absolute;right:-18px;bottom:-30px;height:150px;opacity:.95;pointer-events:none}
-.effc .eff{padding-right:0}
-.eff{display:flex;flex-direction:column;justify-content:space-evenly;flex:1}
-.eff .row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
-.eff .row:first-child{border-top:0}
-.eff .row .k{font-size:20px;color:var(--text-secondary)}
-.eff .row .k small{display:block;font-size:14px;color:var(--text-dim);line-height:1.2}
-.eff .row .v{font-size:34px;font-weight:800;letter-spacing:-1px}
-.eff .row .v span{font-size:20px;color:var(--text-secondary);font-weight:600;margin-left:4px;letter-spacing:0}
+/* 생산 vs 사용 */
+.vs{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.vs .r{display:grid;grid-template-columns:120px 1fr 420px;gap:26px;align-items:center}
+.vs .nm{font-size:48px;font-weight:800}
+.vs .bar{height:74px;background:var(--surface-2);border-radius:16px;overflow:hidden}
+.vs .bar i{display:block;height:100%;border-radius:16px;width:0;transition:width 1s ease}
+.vs .v{text-align:right;overflow:hidden;white-space:nowrap;font-size:96px;font-weight:850;letter-spacing:-3px;line-height:1}
+.vs .v span{font-size:38px;font-weight:700;color:var(--text-secondary);margin-left:8px;letter-spacing:0}
+.vs .say{font-size:34px;font-weight:700;color:var(--text-secondary)}
+.vs .say b{color:var(--accent)}
 
-/* 자립률 */
-.rings{display:flex;justify-content:space-around;align-items:center;flex:1}
-.ring{text-align:center}
-.ring .nm{font-size:22px;font-weight:700;margin-top:4px}
-.ring .ex{font-size:16px;color:var(--text-secondary)}
-.formula{font-size:16px;color:var(--text-dim);text-align:center;flex:none}
-
-/* 생산 vs 사용 비교 */
-.vs{display:flex;flex-direction:column;justify-content:space-evenly;flex:1}
-.vs .r{display:grid;grid-template-columns:64px 1fr 150px;gap:16px;align-items:center;font-size:22px}
-.vs .r .nm{font-weight:700}
-.vs .r .bar{display:flex;height:40px;gap:2px}
-.vs .r .bar i{display:block;height:100%;transition:flex-basis 1s ease}
-.vs .r .bar i:first-child{border-radius:6px 0 0 6px}
-.vs .r .bar i:last-child{border-radius:0 6px 6px 0}
-.vs .r .bar i:only-child{border-radius:6px}
-.vs .r .v{text-align:right;font-size:30px;font-weight:800}
-.vs .r .v span{font-size:18px;color:var(--text-secondary);font-weight:600;margin-left:4px}
-.vs .key{display:flex;gap:22px;font-size:17px;color:var(--text-secondary);padding-left:80px}
-.vs .key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-
-.photo{padding:0;overflow:hidden;border:0}
+.photo{padding:0;border:0}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
-.photo .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 24px 20px;color:#fff;font-size:17px;line-height:1.4;
-  background:linear-gradient(transparent,rgba(0,40,20,.78))}
-.photo .cap b{display:block;font-size:24px;font-weight:800}
-.kepco{flex:none;font-size:18px;color:var(--text-secondary);border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
-.kepco div{display:flex;justify-content:space-between;align-items:baseline}
-.kepco b{color:var(--text-primary);font-weight:800;font-size:22px}
-.pair{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:14px}
-.pair .st{background:var(--surface-2);border-radius:16px;padding:14px 20px}
-.pair .st .k{font-size:19px;color:var(--text-secondary);font-weight:600}
-.pair .st .v{font-size:40px;font-weight:800;letter-spacing:-1px}
-.pair .st .v span{font-size:20px;color:var(--text-secondary);font-weight:600;margin-left:4px;letter-spacing:0}
+.photo .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 30px 26px;color:#fff;font-size:30px;font-weight:700;line-height:1.3;
+  background:linear-gradient(transparent,rgba(0,40,20,.82))}
 
-.narrow .hbars{gap:4px}.narrow .hb{grid-template-columns:1fr auto;grid-template-areas:'nm v' 'tr tr';row-gap:6px;font-size:19px}
-.narrow .hb .nm{grid-area:nm}.narrow .hb .v{grid-area:v;white-space:nowrap;font-size:17px}.narrow .hb .tr{grid-area:tr;height:12px}
-.narrow .hb .v b{font-size:21px}
-.bottombar{flex:none;display:flex;align-items:center;gap:24px;margin-top:16px}
-.bottombar .tabs button{font-size:19px;padding:9px 22px}
-.fnote{font-size:15px;color:var(--text-dim);line-height:1.4}
+/* 홈페이지에서 볼 때만 */
+.bottombar{flex:none;display:flex;align-items:center;gap:24px;margin-top:20px}
+.tabs{display:flex;gap:8px;background:var(--surface-2);padding:6px;border-radius:16px}
+.tabs button{all:unset;cursor:pointer;font-size:24px;font-weight:700;color:var(--text-secondary);padding:10px 26px;border-radius:12px}
+.tabs button[aria-pressed="true"]{background:var(--surface-1);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tabs button:focus-visible{outline:3px solid var(--accent)}
+.fnote{font-size:20px;color:var(--text-dim);line-height:1.4}
 .kiosk .bottombar{display:none}
 .kiosk{cursor:none}
-.dots{display:none;position:absolute;left:0;right:0;bottom:14px;justify-content:center;gap:10px}
+.dots{display:none;position:absolute;left:0;right:0;bottom:12px;justify-content:center;gap:12px}
 .kiosk .dots.on{display:flex}
-.dots i{width:12px;height:12px;border-radius:6px;background:var(--line);transition:all .3s}
-.dots i.on{width:36px;background:var(--accent)}
+.dots i{width:14px;height:14px;border-radius:7px;background:var(--line);transition:all .3s}
+.dots i.on{width:44px;background:var(--accent)}
 </style>
 </head>
 <body>
@@ -181,85 +151,59 @@ body{font-family:Pretendard,"Malgun Gothic","맑은 고딕",sans-serif;font-vari
 
   <header class="head">
     <img class="logo" src="img/logo.png" alt="인천업사이클에코센터">
-    <div class="ttl"><small>제로에너지 건물</small><b id="pageTitle">에너지 발전 현황</b></div>
-    <div class="mascot"><div class="bub" id="bub">&nbsp;</div><img id="char" src="img/char_smile.png" alt=""></div>
+    <div class="ttl" id="pageTitle">태양광 발전 현황</div>
     <div class="right">
       <div class="clock" id="clock">--:--</div>
-      <div class="upd">데이터 기준 <b id="upd">-</b></div>
+      <div class="upd" id="upd">&nbsp;</div>
     </div>
   </header>
   <div class="notice" id="notice"></div>
 
   <!-- ================= 1. 발전 현황 ================= -->
-  <main class="page p1 on" id="p1">
-    <section class="card kpi s3 hl"><div class="lbl">오늘 태양광 발전량</div><div class="val" id="k1">-</div><div class="foot" id="k1f">&nbsp;</div></section>
-    <section class="card kpi s3"><div class="lbl">이번 달 태양광 발전량</div><div class="val" id="k2">-</div><div class="foot" id="k2f">&nbsp;</div></section>
-    <section class="card kpi s3"><div class="lbl" id="k3l">올해 태양광 발전량</div><div class="val" id="k3">-</div><div class="foot" id="k3f">&nbsp;</div></section>
-    <section class="card kpi s3"><div class="lbl">설치 이후 누적 발전량</div><div class="val" id="k4">-</div><div class="foot">태양광 계량기 3곳 누적값 합계</div></section>
-
-    <section class="card s4 fac" style="grid-row:2 / span 2;grid-column:9 / span 4">
-      <h2>우리 건물의 발전 설비 <span class="sub" id="srcSub">이번 달 발전량</span></h2>
-      <div class="facimg"><img src="img/facility.png" alt="건물 설비 위치: 옥상 태양광(PV), 건물일체형 태양광(BIPV), 지열"></div>
-      <div class="hbars fb" id="srcBars"></div>
-    </section>
-    <section class="card s8">
-      <h2>오늘 시간대별 태양광 발전 <span class="sub">kWh</span>
-        <span class="legend"><span><i style="background:var(--s-tracker)"></i>추적식(남측)</span><span><i style="background:var(--s-roof)"></i>옥상</span><span><i style="background:var(--s-bipv)"></i>건물일체형(BIPV)</span></span></h2>
-      <div class="chart" id="chHour"></div>
-    </section>
-
-    <section class="card s5">
-      <h2>월별 태양광 발전량 <span class="sub">kWh</span>
-        <span class="legend"><span><i style="background:var(--s-prod)"></i><span id="lgY">올해</span></span><span><i style="background:var(--s-last)"></i><span id="lgLY">작년</span></span></span></h2>
-      <div class="chart" id="chMon"></div>
-    </section>
-    <section class="card s3 effc">
-      <h2>태양광이 만든 변화 <span class="sub" id="effSub">올해</span></h2>
-      <div class="eff">
-        <div class="row"><div class="k">줄인 온실가스<small>0.4173 kgCO₂/kWh 적용</small></div><div class="v" id="e1">-</div></div>
-        <div class="row"><div class="k">아낀 전기요금<small>계절별 전력량 단가 적용, 추정</small></div><div class="v" id="e2">-</div></div>
-        <div class="row"><div class="k">지열로 얻은 냉난방 열<small>땅속 열 이용</small></div><div class="v" id="e3">-</div></div>
+  <main class="page on" id="p1">
+    <section class="card hero sun">
+      <h2>오늘 햇빛으로 만든 전기</h2>
+      <div class="big">
+        <div class="num" id="k1">-</div>
+        <div class="cap" id="k1f">&nbsp;</div>
       </div>
+      <div class="src" id="src"></div>
+      <div class="mascot"><img class="char" src="img/char_smile.png" alt=""><div class="bub">&nbsp;</div></div>
+    </section>
+
+    <div class="tiles duo">
+      <section class="card tile"><div class="lbl">이번 달</div><div class="val" id="k2">-</div><div class="foot" id="k2f">&nbsp;</div></section>
+      <section class="card tile"><div class="lbl" id="k3l">올해</div><div class="val" id="k3">-</div><div class="foot" id="k3f">&nbsp;</div></section>
+    </div>
+
+    <section class="card">
+      <h2>오늘 시간대별 발전량 <span class="sub">kWh</span></h2>
+      <div class="chart" id="chHour"></div>
     </section>
   </main>
 
   <!-- ================= 2. 생산·사용 현황 ================= -->
-  <main class="page p2" id="p2">
-    <section class="card s3 photo">
-      <img src="img/center.jpg" alt="인천업사이클에코센터 전경">
-      <div class="cap"><b>인천업사이클에코센터</b>태양광과 지열로 에너지를 만드는 제로에너지 건물</div>
+  <main class="page" id="p2">
+    <section class="card hero green">
+      <h2>오늘 에너지 자립률</h2>
+      <div class="ringbox"><div id="ring"></div><div class="ex">쓴 에너지 중 우리 건물이 만든 비율</div></div>
+      <div class="mascot"><img class="char" src="img/char_smile.png" alt=""><div class="bub">&nbsp;</div></div>
     </section>
-    <section class="card s5">
-      <h2>에너지 자립률</h2>
-      <div class="rings" id="rings"></div>
-      <div class="formula">자립률 = 생산량(태양광+지열) ÷ 사용량(전기+지열) × 100</div>
-    </section>
-    <section class="card s4">
-      <h2>오늘 생산과 사용 <span class="sub">kWh</span></h2>
+
+    <section class="card">
+      <h2>오늘 만든 에너지와 쓴 에너지</h2>
       <div class="vs">
-        <div class="r"><div class="nm">생산</div><div class="bar" id="vsP"></div><div class="v" id="vsPv">-</div></div>
-        <div class="r"><div class="nm">사용</div><div class="bar" id="vsL"></div><div class="v" id="vsLv">-</div></div>
-        <div class="key"><span><i style="background:var(--s-tracker)"></i>태양광</span><span><i style="background:var(--s-prod)"></i>지열</span><span><i style="background:var(--s-load)"></i>전기</span></div>
+        <div class="r"><div class="nm">생산</div><div class="bar"><i id="vsP" style="background:var(--accent)"></i></div><div class="v" id="vsPv">-</div></div>
+        <div class="r"><div class="nm">사용</div><div class="bar"><i id="vsL" style="background:var(--use)"></i></div><div class="v" id="vsLv">-</div></div>
+        <div class="say">생산 = 태양광 + 지열 &nbsp;·&nbsp; 사용 = 전기 + 지열</div>
       </div>
-      <div class="kepco"><div>이번 달 한전에서 사 온 전기<b id="gBuy">-</b></div><div>남아서 한전에 보낸 전기<b id="gSell">-</b></div></div>
     </section>
 
-
-    <section class="card s5">
-      <h2>월별 생산과 사용 <span class="sub" id="m2Sub">kWh</span>
-        <span class="legend"><span><i style="background:var(--s-prod)"></i>생산</span><span><i style="background:var(--s-load)"></i>사용</span></span></h2>
-      <div class="chart" id="chMon2"></div>
-    </section>
-
-    <section class="card s4">
-      <h2>최근 30일 생산과 사용 <span class="sub">kWh/일</span>
-        <span class="legend line"><span><i style="background:var(--s-prod)"></i>생산</span><span><i style="background:var(--s-load)"></i>사용</span></span></h2>
-      <div class="chart" id="chDay"></div>
-    </section>
-    <section class="card s3 narrow">
-      <h2>어디에 썼을까 <span class="sub">이번 달</span></h2>
-      <div class="hbars" id="useBars"></div>
-    </section>
+    <div class="tiles two">
+      <section class="card tile"><div class="lbl">이번 달 자립률</div><div class="val" id="rM">-</div><div class="mini"><i id="rMb"></i></div></section>
+      <section class="card tile"><div class="lbl" id="rYl">올해 자립률</div><div class="val" id="rY">-</div><div class="mini"><i id="rYb"></i></div></section>
+      <section class="card photo"><img src="img/center.jpg" alt="인천업사이클에코센터 전경"><div class="cap">제로에너지 건물</div></section>
+    </div>
   </main>
 
   <footer class="bottombar">
@@ -267,7 +211,7 @@ body{font-family:Pretendard,"Malgun Gothic","맑은 고딕",sans-serif;font-vari
       <button data-p="1" aria-pressed="true">발전 현황</button>
       <button data-p="2" aria-pressed="false">생산·사용 현황</button>
     </div>
-    <div class="fnote">계량기 값을 15분마다 모아 보여 줍니다. 지열은 땅속 열을 끌어와 냉난방에 쓴 열량으로 생산량과 사용량에 모두 포함됩니다. 마우스를 그래프에 올리면 값을 볼 수 있습니다.</div>
+    <div class="fnote">계량기 값을 15분마다 모아 보여 줍니다. 지열은 땅속 열을 끌어와 냉난방에 쓴 열량으로, 생산과 사용에 모두 포함됩니다.</div>
   </footer>
   <div class="dots" id="dots"><i class="on"></i><i></i></div>
 </div>
